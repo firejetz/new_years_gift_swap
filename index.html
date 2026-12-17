@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨年交換禮物</title>
+<style>
+  /* 跨年夜:深藍夜空、金色煙火,單欄卡片 */
+  :root {
+    --night: #0a0f2c; --night2: #1b1446; --card: rgba(255,255,255,.07); --edge: rgba(255,255,255,.16);
+    --ink: #f4f1ff; --muted: #b3b0d0; --gold: #f5c96b; --gold-ink: #2a1c00; --spark: #ff6f91; --field: rgba(6,9,30,.55);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: linear-gradient(180deg, var(--night) 0%, var(--night2) 70%, #2a1650 100%) fixed;
+    background-color: var(--night); color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-size: 17px; line-height: 1.6; padding: 20px 16px 56px;
+  }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header { text-align: center; padding: 18px 0 6px; }
+  .years { font-size: 15px; letter-spacing: 6px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .big { font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: 2px; margin: 4px 0 2px;
+    color: transparent; -webkit-text-stroke: 2px var(--gold); text-shadow: 0 0 28px rgba(245,201,107,.45); font-variant-numeric: tabular-nums; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: 4px; }
+  h2 { font-size: 18px; margin: 0; }
+  p { margin: 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  #status { display: inline-block; margin-top: 12px; padding: 5px 16px; border-radius: 999px; border: 1px solid var(--edge); background: var(--card); color: var(--ink); font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 18px; padding: 20px;
+    display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .hidden { display: none !important; }
+  label { font-weight: 700; }
+  textarea, input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--field);
+    border: 1px solid var(--edge); border-radius: 12px; padding: 12px; }
+  textarea::placeholder, input::placeholder { color: #8a87ad; }
+  textarea { min-height: 110px; resize: vertical; }
+  textarea:focus, input:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: linear-gradient(180deg, #ffe09a, var(--gold)); color: var(--gold-ink); box-shadow: 0 6px 20px rgba(245,201,107,.25); }
+  button:active { transform: translateY(1px); }
+  button.ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: none; }
+  button.danger { background: transparent; color: var(--spark); border: 1px solid var(--spark); box-shadow: none; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 140px; }
+  .nick { font-size: 26px; font-weight: 800; color: var(--gold); }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: 3px;
+    background: var(--field); border: 1px dashed var(--gold); border-radius: 8px; padding: 2px 10px; color: var(--gold); }
+  .wish { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--field); border-radius: 12px; padding: 14px; font-size: 19px; }
+  .result { border: 1px solid var(--spark); box-shadow: 0 0 36px rgba(255,111,145,.28); text-align: center; }
+  .result .nick { color: var(--spark); font-size: 32px; }
+  .result .wish { text-align: left; }
+  #revealBtn { font-size: 20px; padding: 18px; }
+  ul.pool { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  ul.pool li { border-top: 1px solid var(--edge); padding-top: 12px; }
+  ul.pool li:first-child { border-top: 0; padding-top: 0; }
+  ul.pool .who { font-weight: 700; color: var(--gold); }
+  ul.pool .what { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #msg { color: var(--spark); font-weight: 700; min-height: 1.6em; text-align: center; }
+  details summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; letter-spacing: 2px; padding-top: 8px; }
+  @media (max-width: 380px) { .big { font-size: 60px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="years">2026 → 2027</div>
+    <div class="big" aria-hidden="true">2027</div>
+    <h1>跨年交換禮物</h1>
+    <p id="status">讀取中…</p>
+  </header>
+
+  <p id="msg" role="alert"></p>
+
+  <!-- 主辦人 -->
+  <section class="card hidden" id="adminCard">
+    <h2>主辦人專區</h2>
+    <p>目前有 <strong id="adminCount">0</strong> 人參加。<span id="adminDrawn" class="hidden">已經抽完了。</span></p>
+    <div class="row">
+      <button id="drawBtn" type="button">開始抽籤</button>
+      <button id="resetBtn" type="button" class="danger">全部清空重來</button>
+    </div>
+    <div id="askBox" class="hidden" style="display:flex;flex-direction:column;gap:10px;border:1px dashed var(--spark);border-radius:12px;padding:14px">
+      <label for="askInput" id="askLabel"></label>
+      <input type="text" id="askInput" autocomplete="off">
+      <div class="row">
+        <button id="askOk" type="button">確定</button>
+        <button id="askCancel" type="button" class="ghost">取消</button>
+      </div>
+    </div>
+    <p class="muted">抽籤後就不能再加入或修改。主辦人自己也要在下面填寫才會被抽到。</p>
+    <button id="listBtn" type="button" class="ghost">顯示參加名單</button>
+    <ul class="pool hidden" id="rescueList"></ul>
+    <p class="muted hidden" id="rescueNote">名單只顯示名字。按某個人的「顯示」兩次,才會看到他的暱稱、代碼和內容,抽籤後還會看到他抽到誰。有人弄丟時,把他的代碼私訊給他,他用「用個人代碼找回」就能回來。同一個名字出現兩次,代表有人填了兩次,可以刪掉多的那筆。抽籤後就不能單獨刪除。</p>
+  </section>
+
+  <!-- 還沒參加 -->
+  <section class="card hidden" id="joinCard">
+    <label for="nameInput">你的名字</label>
+    <input type="text" id="nameInput" maxlength="20" placeholder="只有主辦人救援時看得到" autocomplete="off">
+    <label for="wishInput">用注音寫你想要的禮物(每個字只寫第一個注音)</label>
+    <textarea id="wishInput" maxlength="300" placeholder="例如:抱枕 → ㄅㄓ"></textarea>
+    <button id="joinBtn" type="button">送出,拿我的暱稱</button>
+    <p class="muted">送出後會拿到一個隨機暱稱。別人只看得到暱稱,看不到你寫的內容,只有抽到你的人才會看到。</p>
+    <details>
+      <summary>我已經填過了,用個人代碼找回</summary>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="codeInput" placeholder="6 碼個人代碼" autocomplete="off" autocapitalize="characters">
+        <button id="codeBtn" type="button" class="ghost">找回</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- 抽完了但沒參加 -->
+  <section class="card hidden" id="closedCard">
+    <p>已經抽完了,現在不能再加入。</p>
+    <div class="row">
+      <input type="text" id="codeInput2" placeholder="我有參加:輸入 6 碼個人代碼" autocomplete="off" autocapitalize="characters">
+      <button id="codeBtn2" type="button" class="ghost">找回</button>
+    </div>
+  </section>
+
+  <!-- 抽籤結果 -->
+  <section class="card result hidden" id="resultCard">
+    <div id="revealWrap">
+      <p style="margin-bottom:12px">抽完了!旁邊沒有人偷看再按。</p>
+      <button id="revealBtn" type="button" style="width:100%">揭曉我抽到誰</button>
+    </div>
+    <div id="revealBody" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <h2>你要準備禮物給</h2>
+      <p class="nick" id="giveNick"></p>
+      <p>他想要的禮物(自己猜猜看是什麼)</p>
+      <p class="wish" id="giveText"></p>
+      <p class="muted">包好後在禮物上寫他的暱稱。不要告訴別人你抽到誰。</p>
+    </div>
+  </section>
+
+  <!-- 我的資料 -->
+  <section class="card hidden" id="meCard">
+    <p class="muted">你的暱稱</p>
+    <p class="nick" id="myNick"></p>
+    <p>個人代碼 <span class="code" id="myCode"></span></p>
+    <p class="muted">請截圖存起來。換手機或畫面跑掉時,用這組代碼找回。不要給別人看你的暱稱。</p>
+    <label for="myText">你想要的禮物(每個字只寫第一個注音)</label>
+    <textarea id="myText" maxlength="300"></textarea>
+    <button id="saveBtn" type="button" class="ghost">儲存修改</button>
+  </section>
+
+  <!-- 池子 -->
+  <section class="card hidden" id="poolCard">
+    <div class="row" style="align-items:center">
+      <h2>願望池 (<span id="poolCount">0</span> 人)</h2>
+      <button id="refreshBtn" type="button" class="ghost" style="flex:0 0 auto;padding:8px 14px">重新整理</button>
+    </div>
+    <ul class="pool" id="poolList"></ul>
+  </section>
+
+  <footer>HAPPY NEW YEAR</footer>
+</main>
+
+<script>
+  // ↓↓↓ 只要改這一行:把引號裡面換成你的 Apps Script 網址(結尾是 /exec)
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyJrvKvP5QxEGoqYOdOUb0C3ogF6NIpjRAv_tpHzfOrGDRt6xwjqr5nFlz6YOCg-WKQ/exec';
+
+  var API_READY = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
+  var ADMIN_KEY = '';
+
+  // 把請求送到 Apps Script,拿回 JSON
+  function call(action, args) {
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: action, args: args }), redirect: 'follow' })
+      .then(function (res) { return res.json(); }, function () { throw new Error('連不上伺服器,請檢查網路後再試一次'); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error); return j.data; });
+  }
+  // 讓下面的程式可以沿用 google.script.run 的寫法
+  var google = { script: {} };
+  Object.defineProperty(google.script, 'run', { get: function () {
+    var ok = function () {}, bad = function () {};
+    var o = new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { ok = f; return o; };
+      if (name === 'withFailureHandler') return function (f) { bad = f; return o; };
+      return function () { call(name, Array.prototype.slice.call(arguments)).then(ok, bad); };
+    } });
+    return o;
+  } });
+  var STORE_KEY = 'gift-exchange-token';
+  var token = '';
+  var editing = false, revealed = false;
+  var resetArmed = false, drawArmed = false, listArmed = false;
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  function say(text) { $('msg').textContent = text || ''; }
+  function fail(err) { say((err && err.message) ? err.message.replace(/^Error:\s*/, '') : '發生錯誤,請再試一次'); }
+
+  function loadToken() { try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; } }
+  function saveToken(t) { token = t; try { t ? localStorage.setItem(STORE_KEY, t) : localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  function render(s) {
+    var joined = !!s.me;
+    if (!joined && token) saveToken('');
+
+    $('status').textContent = s.drawn ? '已經抽完了' : ('目前 ' + s.count + ' 人參加,等主辦人抽籤');
+
+    if (ADMIN_KEY) {
+      show('adminCard', true);
+      $('adminCount').textContent = s.count;
+      show('adminDrawn', s.drawn);
+      $('drawBtn').disabled = s.drawn;
+    }
+
+    show('joinCard', !joined && !s.drawn);
+    show('closedCard', !joined && s.drawn);
+    show('meCard', joined);
+    show('poolCard', joined);
+    show('resultCard', joined && s.drawn && !!s.give);
+
+    if (!joined) return;
+
+    $('myNick').textContent = s.me.nick;
+    $('myCode').textContent = token;
+    if (!editing) $('myText').value = s.me.text;
+    $('myText').disabled = s.drawn;
+    show('saveBtn', !s.drawn);
+
+    if (s.give) {
+      $('giveNick').textContent = s.give.nick;
+      $('giveText').textContent = s.give.text;
+    } else {
+      revealed = false;
+    }
+    show('revealWrap', !revealed);
+    show('revealBody', revealed);
+
+    $('poolCount').textContent = s.pool.length;
+    var list = $('poolList');
+    list.textContent = '';
+    s.pool.forEach(function (p) {
+      var li = document.createElement('li');
+      var who = document.createElement('div'); who.className = 'who';
+      who.textContent = p.nick + (p.nick === s.me.nick ? '(你)' : '');
+      li.appendChild(who);
+      list.appendChild(li);
+    });
+  }
+
+  function refresh(quiet) {
+    if (!API_READY) {
+      $('status').textContent = '還沒設定:請把 API_URL 換成你的 Apps Script 網址';
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function (s) { if (!quiet) say(''); render(s); })
+      .withFailureHandler(function (e) { if (!quiet) fail(e); })
+      .getState(token);
+  }
+
+  function busy(btn, on) { btn.disabled = on; }
+
+  $('joinBtn').addEventListener('click', function () {
+    var btn = this, text = $('wishInput').value.trim(), name = $('nameInput').value.trim();
+    if (!name) { say('請輸入你的名字'); return; }
+    if (!text) { say('請先輸入想要的禮物'); return; }
+    busy(btn, true); say('送出中…');
+    google.script.run
+      .withSuccessHandler(function (r) { busy(btn, false); saveToken(r.token); celebrate(3); refresh(); })
+      .withFailureHandler(function (e) { busy(btn, false); fail(e); })
+      .join(text, name);
+  });
+
+  function restore(inputId) {
+    var code = $(inputId).value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 6) { say('個人代碼是 6 碼'); return; }
+    say('查詢中…');
+    google.script.run
+      .withSuccessHandler(function (s) {
+        if (!s.me) { say('找不到這組代碼,請再確認一次'); return; }
+        saveToken(code); say(''); render(s);
+      })
+      .withFailureHandler(fail)
+      .getState(code);
+  }
+  $('codeBtn').addEventListener('click', function () { restore('codeInput'); });
+  $('codeBtn2').addEventListener('click', function () { restore('codeInput2'); });
+
+  $('myText').addEventListener('input', function () { editing = true; });
+  $('saveBtn').addEventListener('click', function () {
+    var btn = this, text = $('myText').value.trim();
+    if (!text) { say('內容不能是空的'); return; }
+    busy(btn, true); say('儲存中…');
+    google.script.run
+      .withSuccessHandler(function () { busy(btn, false); editing = false; say('已儲存'); refresh(true); })
+      .withFailureHandler(function (e) { busy(btn, false); fail(e); })
+      .updateText(token, text);
+  });
+
+  $('refreshBtn').addEventListener('click', function () { refresh(); });
+
+  $('revealBtn').addEventListener('click', function () {
+    revealed = true;
+    show('revealWrap', false); show('revealBody', true);
+    celebrate(7);
+  });
+
+  // 主辦人按鈕:要按兩次才會執行,避免手滑
+  $('drawBtn').addEventListener('click', function () {
+    var btn = this;
+    if (!drawArmed) {
+      drawArmed = true; btn.textContent = '確定要抽?再按一次';
+      setTimeout(function () { drawArmed = false; btn.textContent = '開始抽籤'; }, 5000);
+      return;
+    }
+    drawArmed = false; btn.textContent = '開始抽籤'; busy(btn, true); say('抽籤中…');
+    google.script.run
+      .withSuccessHandler(function (n) { say('抽完了,共 ' + n + ' 人。請大家重新整理頁面看結果。'); celebrate(5); refresh(true); })
+      .withFailureHandler(function (e) { busy(btn, false); fail(e); })
+      .adminDraw(ADMIN_KEY);
+  });
+
+  // 危險動作:要打出指定的字才會執行
+  var askWant = '', askThen = null;
+  function askWord(word, label, then) {
+    askWant = word; askThen = then;
+    $('askLabel').textContent = label; $('askInput').value = '';
+    show('askBox', true); $('askInput').focus();
+  }
+  function askClose() { askWant = ''; askThen = null; show('askBox', false); }
+  $('askCancel').addEventListener('click', function () { askClose(); say(''); });
+  $('askOk').addEventListener('click', function () {
+    if ($('askInput').value.trim() !== askWant) { say('字不對,請輸入「' + askWant + '」'); return; }
+    var then = askThen; askClose(); say(''); if (then) then();
+  });
+
+  $('listBtn').addEventListener('click', function () {
+    var list = $('rescueList');
+    if (!list.classList.contains('hidden')) {
+      show('rescueList', false); show('rescueNote', false); this.textContent = '顯示參加名單';
+      return;
+    }
+    var btn = this;
+    if (!listArmed) {
+      listArmed = true; btn.textContent = '再按一次確定';
+      setTimeout(function () { if (listArmed) { listArmed = false; btn.textContent = '顯示參加名單'; } }, 5000);
+      return;
+    }
+    listArmed = false;
+    loadList();
+  });
+
+  function loadList() {
+    var list = $('rescueList'), btn = $('listBtn');
+    say('讀取名單中…');
+    google.script.run
+      .withSuccessHandler(function (rows) {
+        say(''); list.textContent = '';
+        rows.forEach(function (r) {
+          var li = document.createElement('li');
+          var who = document.createElement('div'); who.className = 'who'; who.textContent = r.name;
+          var secret = document.createElement('div'); secret.className = 'hidden';
+          var nick = document.createElement('div'); nick.textContent = '暱稱:' + r.nick;
+          var codeLine = document.createElement('div'); codeLine.textContent = '代碼:';
+          var code = document.createElement('span'); code.className = 'code'; code.textContent = r.code;
+          codeLine.appendChild(code);
+          var what = document.createElement('div'); what.className = 'what'; what.textContent = r.text;
+          secret.appendChild(nick); secret.appendChild(codeLine); secret.appendChild(what);
+          if (r.give) {
+            var g = document.createElement('div'); g.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--edge)';
+            g.textContent = '抽到(要送禮物給):' + r.give.name + ' / ' + r.give.nick;
+            var gt = document.createElement('div'); gt.className = 'what'; gt.textContent = '對方想要:' + r.give.text;
+            secret.appendChild(g); secret.appendChild(gt);
+          }
+          var acts = document.createElement('div'); acts.className = 'row'; acts.style.marginTop = '8px';
+          var peek = document.createElement('button'); peek.type = 'button'; peek.className = 'ghost';
+          peek.style.cssText = 'padding:6px 12px;font-size:15px'; peek.textContent = '顯示';
+          var armed = false;
+          peek.addEventListener('click', function () {
+            if (!secret.classList.contains('hidden')) { secret.classList.add('hidden'); peek.textContent = '顯示'; return; }
+            if (!armed) {
+              armed = true; peek.textContent = '再按一次確定';
+              setTimeout(function () { if (armed) { armed = false; peek.textContent = '顯示'; } }, 5000);
+              return;
+            }
+            armed = false; secret.classList.remove('hidden'); peek.textContent = '隱藏';
+          });
+          var del = document.createElement('button'); del.type = 'button'; del.className = 'danger';
+          del.style.cssText = 'padding:6px 12px;font-size:15px'; del.textContent = '刪除這個人';
+          del.addEventListener('click', function () { removeOne(r); });
+          acts.appendChild(peek); acts.appendChild(del);
+          li.appendChild(who); li.appendChild(secret); li.appendChild(acts); list.appendChild(li);
+        });
+        if (!rows.length) { var li = document.createElement('li'); li.textContent = '還沒有人參加'; list.appendChild(li); }
+        show('rescueList', true); show('rescueNote', true); btn.textContent = '隱藏參加名單';
+      })
+      .withFailureHandler(fail)
+      .adminList(ADMIN_KEY);
+  }
+
+  function removeOne(r) {
+    askWord('刪除', '要刪除「' + r.name + '」嗎?刪掉後他要重新填寫。輸入「刪除」兩個字才會執行', function () {
+      say('刪除中…');
+      google.script.run
+        .withSuccessHandler(function () { loadList(); refresh(true); })
+        .withFailureHandler(fail)
+        .adminRemove(ADMIN_KEY, r.code);
+    });
+  }
+
+  $('resetBtn').addEventListener('click', function () {
+    var btn = this;
+    if (!resetArmed) {
+      askWord('清空', '所有人的資料和抽籤結果都會消失,無法復原。輸入「清空」兩個字才會執行', function () { resetArmed = true; btn.click(); });
+      return;
+    }
+    resetArmed = false; say('清空中…');
+    google.script.run
+      .withSuccessHandler(function () { saveToken(''); revealed = false; say('已清空'); refresh(true); })
+      .withFailureHandler(fail)
+      .adminReset(ADMIN_KEY);
+  });
+
+  // ===== 煙火(純裝飾,壞掉也不影響功能) =====
+  var celebrate = function () {};
+  try { (function () {
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cv = $('sky'), ctx = cv.getContext('2d');
+    var W = 0, H = 0, parts = [], stars = [], last = 0, nextIdle = 0;
+    var COLORS = ['#f5c96b', '#ff6f91', '#9ad0ff', '#c9a7ff', '#ffffff'];
+
+    function size() {
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+      stars = [];
+      for (var i = 0; i < 70; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .3, a: Math.random() * .6 + .2 });
+      if (still) drawStars();
+    }
+    function drawStars() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        ctx.globalAlpha = s.a; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function burst(x, y) {
+      var c = COLORS[Math.floor(Math.random() * COLORS.length)], n = 46;
+      if (parts.length > 500) return;
+      for (var i = 0; i < n; i++) {
+        var a = (i / n) * 6.283, v = 70 + Math.random() * 110;
+        parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: c });
+      }
+    }
+    function frame(t) {
+      var dt = Math.min((t - last) / 1000, .05); last = t;
+      if (!document.hidden) {
+        if (t > nextIdle) { burst(W * (.12 + Math.random() * .76), H * (.06 + Math.random() * .24)); nextIdle = t + 2200 + Math.random() * 2600; }
+        drawStars();
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.vy += 60 * dt; p.vx *= .985; p.vy *= .985;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * .75;
+          if (p.life <= 0) { parts.splice(i, 1); continue; }
+          ctx.globalAlpha = p.life * .9; ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', size);
+    size();
+    if (!still) {
+      requestAnimationFrame(frame);
+      celebrate = function (n) {
+        for (var i = 0; i < n; i++) (function (i) {
+          setTimeout(function () { burst(W * (.15 + Math.random() * .7), H * (.1 + Math.random() * .4)); }, i * 220);
+        })(i);
+      };
+    }
+  })(); } catch (e) {}
+
+  token = loadToken();
+  refresh();
+  // 網址後面有 ?admin=密碼 時,確認密碼後開啟主辦人專區
+  var wantKey = '';
+  try { wantKey = new URLSearchParams(window.location.search).get('admin') || ''; } catch (e) {}
+  if (wantKey && API_READY) {
+    call('adminCheck', [wantKey]).then(function (ok) {
+      if (ok) { ADMIN_KEY = wantKey; refresh(true); } else { say('主辦人密碼不對'); }
+    }, fail);
+  }
+  // 每 20 秒自動更新一次(正在打字時不會蓋掉內容)
+  setInterval(function () { refresh(true); }, 20000);
+</script>
+</body>
+</html>
