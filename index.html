@@ -98,7 +98,7 @@
     <p class="muted">抽籤後就不能再加入或修改。主辦人自己也要在下面填寫才會被抽到。</p>
     <button id="listBtn" type="button" class="ghost">顯示參加名單</button>
     <ul class="pool hidden" id="rescueList"></ul>
-    <p class="muted hidden" id="rescueNote">名單只顯示名字。按某個人的「顯示」兩次,才會看到他的暱稱、代碼和內容,抽籤後還會看到他抽到誰。有人弄丟時,把他的代碼私訊給他,他用「用個人代碼找回」就能回來。同一個名字出現兩次,代表有人填了兩次,可以刪掉多的那筆。抽籤後就不能單獨刪除。</p>
+    <p class="muted hidden" id="rescueNote">名單會顯示名字和個人代碼。按某個人的「顯示」兩次,才會看到他的暱稱和內容,抽籤後還會看到他抽到誰。有人弄丟時,把他的代碼私訊給他,他用「用個人代碼找回」就能回來。同一個名字出現兩次,代表有人填了兩次,可以刪掉多的那筆。抽籤後就不能單獨刪除。</p>
   </section>
 
   <!-- 還沒參加 -->
@@ -361,14 +361,13 @@
         say(''); list.textContent = '';
         rows.forEach(function (r) {
           var li = document.createElement('li');
-          var who = document.createElement('div'); who.className = 'who'; who.textContent = r.name;
+          var who = document.createElement('div'); who.className = 'who'; who.textContent = r.name + ' ';
           var secret = document.createElement('div'); secret.className = 'hidden';
           var nick = document.createElement('div'); nick.textContent = '暱稱:' + r.nick;
-          var codeLine = document.createElement('div'); codeLine.textContent = '代碼:';
           var code = document.createElement('span'); code.className = 'code'; code.textContent = r.code;
-          codeLine.appendChild(code);
+          who.appendChild(code);
           var what = document.createElement('div'); what.className = 'what'; what.textContent = r.text;
-          secret.appendChild(nick); secret.appendChild(codeLine); secret.appendChild(what);
+          secret.appendChild(nick); secret.appendChild(what);
           if (r.give) {
             var g = document.createElement('div'); g.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--edge)';
             g.textContent = '抽到(要送禮物給):' + r.give.name + ' / ' + r.give.nick;
