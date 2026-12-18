@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>跨年交換禮物</title>
 <style>
-  /* 跨年夜:深藍夜空、金色煙火,單欄卡片 */
+  /* 跨年夜：深藍夜空、金色煙火，單欄卡片 */
   :root {
     --night: #0a0f2c; --night2: #1b1446; --card: rgba(255,255,255,.07); --edge: rgba(255,255,255,.16);
     --ink: #f4f1ff; --muted: #b3b0d0; --gold: #f5c96b; --gold-ink: #2a1c00; --spark: #ff6f91; --field: rgba(6,9,30,.55);
@@ -63,6 +63,12 @@
   #msg { color: var(--spark); font-weight: 700; min-height: 1.6em; text-align: center; }
   details summary { cursor: pointer; color: var(--gold); font-weight: 600; }
   footer { text-align: center; color: var(--muted); font-size: 14px; letter-spacing: 2px; padding-top: 8px; }
+  .labelrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rulesBtn { padding: 4px 14px; font-size: 14px; border-radius: 999px; }
+  #rulesModal { position: fixed; inset: 0; z-index: 10; background: rgba(4,6,20,.78); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .sheet { background: #1a1b45; border: 1px solid var(--edge); border-radius: 18px; padding: 20px; width: 100%; max-width: 460px; max-height: 85vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+  .sheet h3 { margin: 6px 0 0; font-size: 17px; color: var(--gold); }
+  .eg { background: var(--field); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
   @media (max-width: 380px) { .big { font-size: 60px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -98,19 +104,19 @@
     <p class="muted">抽籤後就不能再加入或修改。主辦人自己也要在下面填寫才會被抽到。</p>
     <button id="listBtn" type="button" class="ghost">顯示參加名單</button>
     <ul class="pool hidden" id="rescueList"></ul>
-    <p class="muted hidden" id="rescueNote">名單會顯示名字和個人代碼。按某個人的「顯示」兩次,才會看到他的暱稱和內容,抽籤後還會看到他抽到誰。有人弄丟時,把他的代碼私訊給他,他用「用個人代碼找回」就能回來。同一個名字出現兩次,代表有人填了兩次,可以刪掉多的那筆。抽籤後就不能單獨刪除。</p>
+    <p class="muted hidden" id="rescueNote">名單會顯示名字和個人代碼。按某個人的「顯示」兩次，才會看到他的暱稱和內容，抽籤後還會看到他抽到誰。有人弄丟時，把他的代碼私訊給他，他用「用個人代碼找回」就能回來。同一個名字出現兩次，代表有人填了兩次，可以刪掉多的那筆。抽籤後就不能單獨刪除。</p>
   </section>
 
   <!-- 還沒參加 -->
   <section class="card hidden" id="joinCard">
     <label for="nameInput">你的名字</label>
     <input type="text" id="nameInput" maxlength="20" placeholder="只有主辦人救援時看得到" autocomplete="off">
-    <label for="wishInput">用注音寫你想要的禮物(每個字只寫第一個注音)</label>
-    <textarea id="wishInput" maxlength="300" placeholder="例如:抱枕 → ㄅㄓ"></textarea>
-    <button id="joinBtn" type="button">送出,拿我的暱稱</button>
-    <p class="muted">送出後會拿到一個隨機暱稱。別人只看得到暱稱,看不到你寫的內容,只有抽到你的人才會看到。</p>
+    <div class="labelrow"><label for="wishInput">用注音寫你想要的禮物（每個字只寫第一個注音）</label><button type="button" class="ghost rulesBtn">打字規則</button></div>
+    <textarea id="wishInput" maxlength="300" placeholder="例：保溫杯 → ㄅㄨㄅ（更多寫法請看「打字規則」）"></textarea>
+    <button id="joinBtn" type="button">送出，拿我的暱稱</button>
+    <p class="muted">送出後會拿到一個隨機暱稱。別人只看得到暱稱，看不到你寫的內容，只有抽到你的人才會看到。</p>
     <details>
-      <summary>我已經填過了,用個人代碼找回</summary>
+      <summary>我已經填過了，用個人代碼找回</summary>
       <div class="row" style="margin-top:10px">
         <input type="text" id="codeInput" placeholder="6 碼個人代碼" autocomplete="off" autocapitalize="characters">
         <button id="codeBtn" type="button" class="ghost">找回</button>
@@ -120,9 +126,9 @@
 
   <!-- 抽完了但沒參加 -->
   <section class="card hidden" id="closedCard">
-    <p>已經抽完了,現在不能再加入。</p>
+    <p>已經抽完了，現在不能再加入。</p>
     <div class="row">
-      <input type="text" id="codeInput2" placeholder="我有參加:輸入 6 碼個人代碼" autocomplete="off" autocapitalize="characters">
+      <input type="text" id="codeInput2" placeholder="我有參加：輸入 6 碼個人代碼" autocomplete="off" autocapitalize="characters">
       <button id="codeBtn2" type="button" class="ghost">找回</button>
     </div>
   </section>
@@ -136,7 +142,7 @@
     <div id="revealBody" class="hidden" style="display:flex;flex-direction:column;gap:12px">
       <h2>你要準備禮物給</h2>
       <p class="nick" id="giveNick"></p>
-      <p>他想要的禮物(自己猜猜看是什麼)</p>
+      <p>他想要的禮物（自己猜猜看是什麼）</p>
       <p class="wish" id="giveText"></p>
       <p class="muted">包好後在禮物上寫他的暱稱。不要告訴別人你抽到誰。</p>
     </div>
@@ -147,8 +153,8 @@
     <p class="muted">你的暱稱</p>
     <p class="nick" id="myNick"></p>
     <p>個人代碼 <span class="code" id="myCode"></span></p>
-    <p class="muted">請截圖存起來。換手機或畫面跑掉時,用這組代碼找回。不要給別人看你的暱稱。</p>
-    <label for="myText">你想要的禮物(每個字只寫第一個注音)</label>
+    <p class="muted">請截圖存起來。換手機或畫面跑掉時，用這組代碼找回。不要給別人看你的暱稱。</p>
+    <div class="labelrow"><label for="myText">你想要的禮物（每個字只寫第一個注音）</label><button type="button" class="ghost rulesBtn">打字規則</button></div>
     <textarea id="myText" maxlength="300"></textarea>
     <button id="saveBtn" type="button" class="ghost">儲存修改</button>
   </section>
@@ -156,7 +162,7 @@
   <!-- 池子 -->
   <section class="card hidden" id="poolCard">
     <div class="row" style="align-items:center">
-      <h2>願望池 (<span id="poolCount">0</span> 人)</h2>
+      <h2>願望池（<span id="poolCount">0</span> 人）</h2>
       <button id="refreshBtn" type="button" class="ghost" style="flex:0 0 auto;padding:8px 14px">重新整理</button>
     </div>
     <ul class="pool" id="poolList"></ul>
@@ -165,8 +171,24 @@
   <footer>HAPPY NEW YEAR</footer>
 </main>
 
+<!-- 打字規則（彈出視窗） -->
+<div id="rulesModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="sheet">
+    <h2 id="rulesTitle">打字規則</h2>
+    <p>每個字只寫第一個注音，讓抽到你的人猜。兩種寫法選一種：</p>
+    <h3>寫法一：一整串</h3>
+    <p>把想要的東西直接寫成一串。</p>
+    <p class="eg">粉紅色的保溫杯 → ㄈㄏㄙㄉㄅㄨㄅ</p>
+    <h3>寫法二：分三段</h3>
+    <p>固定照「品牌、產品、形容詞」的順序，用「、」隔開。沒有的那一段打「_」。</p>
+    <p class="eg">星巴克、保溫杯、粉紅色 → ㄒㄅㄎ、ㄅㄨㄅ、ㄈㄏㄙ</p>
+    <p class="eg">不指定品牌 → _、ㄅㄨㄅ、ㄈㄏㄙ</p>
+    <button id="rulesClose" type="button">知道了</button>
+  </div>
+</div>
+
 <script>
-  // ↓↓↓ 只要改這一行:把引號裡面換成你的 Apps Script 網址(結尾是 /exec)
+  // ↓↓↓ 只要改這一行：把引號裡面換成你的 Apps Script 網址（結尾是 /exec）
   var API_URL = 'https://script.google.com/macros/s/AKfycbyJrvKvP5QxEGoqYOdOUb0C3ogF6NIpjRAv_tpHzfOrGDRt6xwjqr5nFlz6YOCg-WKQ/exec';
 
   var API_READY = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
@@ -175,7 +197,7 @@
   // 把請求送到 Apps Script,拿回 JSON
   function call(action, args) {
     return fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: action, args: args }), redirect: 'follow' })
-      .then(function (res) { return res.json(); }, function () { throw new Error('連不上伺服器,請檢查網路後再試一次'); })
+      .then(function (res) { return res.json(); }, function () { throw new Error('連不上伺服器，請檢查網路後再試一次'); })
       .then(function (j) { if (!j.ok) throw new Error(j.error); return j.data; });
   }
   // 讓下面的程式可以沿用 google.script.run 的寫法
@@ -197,7 +219,7 @@
   function $(id) { return document.getElementById(id); }
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
   function say(text) { $('msg').textContent = text || ''; }
-  function fail(err) { say((err && err.message) ? err.message.replace(/^Error:\s*/, '') : '發生錯誤,請再試一次'); }
+  function fail(err) { say((err && err.message) ? err.message.replace(/^Error:\s*/, '') : '發生錯誤，請再試一次'); }
 
   function loadToken() { try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; } }
   function saveToken(t) { token = t; try { t ? localStorage.setItem(STORE_KEY, t) : localStorage.removeItem(STORE_KEY); } catch (e) {} }
@@ -206,7 +228,7 @@
     var joined = !!s.me;
     if (!joined && token) saveToken('');
 
-    $('status').textContent = s.drawn ? '已經抽完了' : ('目前 ' + s.count + ' 人參加,等主辦人抽籤');
+    $('status').textContent = s.drawn ? '已經抽完了' : ('目前 ' + s.count + ' 人參加，等主辦人抽籤');
 
     if (ADMIN_KEY) {
       show('adminCard', true);
@@ -244,7 +266,7 @@
     s.pool.forEach(function (p) {
       var li = document.createElement('li');
       var who = document.createElement('div'); who.className = 'who';
-      who.textContent = p.nick + (p.nick === s.me.nick ? '(你)' : '');
+      who.textContent = p.nick + (p.nick === s.me.nick ? '（你）' : '');
       li.appendChild(who);
       list.appendChild(li);
     });
@@ -252,7 +274,7 @@
 
   function refresh(quiet) {
     if (!API_READY) {
-      $('status').textContent = '還沒設定:請把 API_URL 換成你的 Apps Script 網址';
+      $('status').textContent = '還沒設定：請把 API_URL 換成你的 Apps Script 網址';
       return;
     }
     google.script.run
@@ -280,7 +302,7 @@
     say('查詢中…');
     google.script.run
       .withSuccessHandler(function (s) {
-        if (!s.me) { say('找不到這組代碼,請再確認一次'); return; }
+        if (!s.me) { say('找不到這組代碼，請再確認一次'); return; }
         saveToken(code); say(''); render(s);
       })
       .withFailureHandler(fail)
@@ -300,6 +322,19 @@
       .updateText(token, text);
   });
 
+  // 打字規則彈出視窗
+  var rulesFrom = null;
+  function rulesShow(on) {
+    show('rulesModal', on);
+    if (on) $('rulesClose').focus(); else if (rulesFrom) rulesFrom.focus();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.rulesBtn'), function (b) {
+    b.addEventListener('click', function () { rulesFrom = b; rulesShow(true); });
+  });
+  $('rulesClose').addEventListener('click', function () { rulesShow(false); });
+  $('rulesModal').addEventListener('click', function (e) { if (e.target === this) rulesShow(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rulesModal').classList.contains('hidden')) rulesShow(false); });
+
   $('refreshBtn').addEventListener('click', function () { refresh(); });
 
   $('revealBtn').addEventListener('click', function () {
@@ -308,7 +343,7 @@
     celebrate(7);
   });
 
-  // 主辦人按鈕:要按兩次才會執行,避免手滑
+  // 主辦人按鈕：要按兩次才會執行，避免手滑
   $('drawBtn').addEventListener('click', function () {
     var btn = this;
     if (!drawArmed) {
@@ -318,12 +353,12 @@
     }
     drawArmed = false; btn.textContent = '開始抽籤'; busy(btn, true); say('抽籤中…');
     google.script.run
-      .withSuccessHandler(function (n) { say('抽完了,共 ' + n + ' 人。請大家重新整理頁面看結果。'); celebrate(5); refresh(true); })
+      .withSuccessHandler(function (n) { say('抽完了，共 ' + n + ' 人。請大家重新整理頁面看結果。'); celebrate(5); refresh(true); })
       .withFailureHandler(function (e) { busy(btn, false); fail(e); })
       .adminDraw(ADMIN_KEY);
   });
 
-  // 危險動作:要打出指定的字才會執行
+  // 危險動作：要打出指定的字才會執行
   var askWant = '', askThen = null;
   function askWord(word, label, then) {
     askWant = word; askThen = then;
@@ -333,7 +368,7 @@
   function askClose() { askWant = ''; askThen = null; show('askBox', false); }
   $('askCancel').addEventListener('click', function () { askClose(); say(''); });
   $('askOk').addEventListener('click', function () {
-    if ($('askInput').value.trim() !== askWant) { say('字不對,請輸入「' + askWant + '」'); return; }
+    if ($('askInput').value.trim() !== askWant) { say('字不對，請輸入「' + askWant + '」'); return; }
     var then = askThen; askClose(); say(''); if (then) then();
   });
 
@@ -363,15 +398,15 @@
           var li = document.createElement('li');
           var who = document.createElement('div'); who.className = 'who'; who.textContent = r.name + ' ';
           var secret = document.createElement('div'); secret.className = 'hidden';
-          var nick = document.createElement('div'); nick.textContent = '暱稱:' + r.nick;
+          var nick = document.createElement('div'); nick.textContent = '暱稱：' + r.nick;
           var code = document.createElement('span'); code.className = 'code'; code.textContent = r.code;
           who.appendChild(code);
           var what = document.createElement('div'); what.className = 'what'; what.textContent = r.text;
           secret.appendChild(nick); secret.appendChild(what);
           if (r.give) {
             var g = document.createElement('div'); g.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--edge)';
-            g.textContent = '抽到(要送禮物給):' + r.give.name + ' / ' + r.give.nick;
-            var gt = document.createElement('div'); gt.className = 'what'; gt.textContent = '對方想要:' + r.give.text;
+            g.textContent = '抽到（要送禮物給）：' + r.give.name + ' / ' + r.give.nick;
+            var gt = document.createElement('div'); gt.className = 'what'; gt.textContent = '對方想要：' + r.give.text;
             secret.appendChild(g); secret.appendChild(gt);
           }
           var acts = document.createElement('div'); acts.className = 'row'; acts.style.marginTop = '8px';
@@ -413,7 +448,7 @@
   $('resetBtn').addEventListener('click', function () {
     var btn = this;
     if (!resetArmed) {
-      askWord('清空', '所有人的資料和抽籤結果都會消失,無法復原。輸入「清空」兩個字才會執行', function () { resetArmed = true; btn.click(); });
+      askWord('清空', '所有人的資料和抽籤結果都會消失，無法復原。輸入「清空」兩個字才會執行', function () { resetArmed = true; btn.click(); });
       return;
     }
     resetArmed = false; say('清空中…');
@@ -423,7 +458,7 @@
       .adminReset(ADMIN_KEY);
   });
 
-  // ===== 煙火(純裝飾,壞掉也不影響功能) =====
+  // ===== 煙火（純裝飾，壞掉也不影響功能） =====
   var celebrate = function () {};
   try { (function () {
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -487,7 +522,7 @@
 
   token = loadToken();
   refresh();
-  // 網址後面有 ?admin=密碼 時,確認密碼後開啟主辦人專區
+  // 網址後面有 ?admin=密碼 時，確認密碼後開啟主辦人專區
   var wantKey = '';
   try { wantKey = new URLSearchParams(window.location.search).get('admin') || ''; } catch (e) {}
   if (wantKey && API_READY) {
@@ -495,7 +530,7 @@
       if (ok) { ADMIN_KEY = wantKey; refresh(true); } else { say('主辦人密碼不對'); }
     }, fail);
   }
-  // 每 20 秒自動更新一次(正在打字時不會蓋掉內容)
+  // 每 20 秒自動更新一次（正在打字時不會蓋掉內容）
   setInterval(function () { refresh(true); }, 20000);
 </script>
 </body>
